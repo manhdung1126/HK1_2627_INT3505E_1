@@ -56,8 +56,17 @@ jobs:
     needs: publish
     runs-on: ubuntu-latest
     environment: production
+    env:
+      B10_DEPLOY_CONFIGURED: >-
+        ${{ secrets.PROD_HOST != '' && secrets.PROD_USER != ''
+            && secrets.SSH_KEY != '' && secrets.PROD_FINGERPRINT != '' }}
     steps:
-      - uses: appleboy/ssh-action@v1
+      - name: Skip deploy without VM secrets
+        if: env.B10_DEPLOY_CONFIGURED != 'true'
+        run: echo 'SSH deploy skipped because VM secrets are incomplete.'
+      - name: Deploy over SSH
+        if: env.B10_DEPLOY_CONFIGURED == 'true'
+        uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.PROD_HOST }}
           username: ${{ secrets.PROD_USER }}
