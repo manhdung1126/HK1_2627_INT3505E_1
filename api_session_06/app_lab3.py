@@ -3,18 +3,30 @@ from flask_jwt_extended import (
     JWTManager, create_access_token, create_refresh_token,
     jwt_required, get_jwt_identity, get_jwt
 )
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from flask_talisman import Talisman
 import bcrypt
+import os
+import re
 import sqlite3
 
 app = Flask(__name__)
 app.config.update(
-    SECRET_KEY="flask-secret-key-for-b6-lab-only-2026",
-    JWT_SECRET_KEY="jwt-secret-key-for-b6-lab-only-2026",
+    JWT_SECRET_KEY=os.environ["JWT_SECRET"],
+    MAX_CONTENT_LENGTH=4096,
     JWT_ACCESS_TOKEN_EXPIRES=900,
     JWT_REFRESH_TOKEN_EXPIRES=2592000,
     JWT_ALGORITHM="HS256"
 )
 jwt = JWTManager(app)
+Talisman(app, force_https=True,
+         strict_transport_security=True,
+         content_security_policy={"default-src": "'none'"})
+limiter = Limiter(get_remote_address, app=app,
+    storage_uri="memory://",
+    default_limits=["200/hour", "50/minute"],
+    headers_enabled=True)
 
 conn = sqlite3.connect(":memory:", check_same_thread=False)
 conn.row_factory = sqlite3.Row
@@ -82,12 +94,36 @@ def check_revoked(_h, claims):
         f"revoked:{jti}"
     ) is not None
 
+@app.errorhandler(429)
+def too_many(e):
+    return jsonify(error="too many requests"), 429
+
+
 @app.post("/api/auth/login")
+@limiter.limit("5/minute;20/hour", key_func=get_remote_address)
 def login():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="invalid_input"), 400
+
+    email = body.get("email")
+    pwd = body.get("password")
+    if (not isinstance(email, str) or len(email) > 254
+            or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
+            or not isinstance(pwd, str) or not pwd):
+        return jsonify(error="invalid_input"), 400
+
+    try:
+        email.encode()
+        pwd = pwd.encode()
+    except UnicodeEncodeError:
+        return jsonify(error="invalid_input"), 400
+    if len(pwd) > 72:
+        return jsonify(error="invalid_input"), 400
+
     user = db.fetchone(
         "SELECT id, pwd_hash FROM users WHERE email=?",
-        (request.json.get("email"),))
-    pwd = request.json.get("password", "").encode()
+        (email,))
     if not user or not bcrypt.checkpw(pwd, user["pwd_hash"]):
         return jsonify(error="invalid_credentials"), 401
 
