@@ -69,7 +69,7 @@
       "gridPos": {
         "x": 0,
         "y": 7,
-        "w": 24,
+        "w": 12,
         "h": 9
       },
       "datasource": {
@@ -81,6 +81,34 @@
           "refId": "A",
           "legendFormat": "p95",
           "expr": "histogram_quantile(\n  0.95,\n  sum by (le) (\n    rate(flask_http_request_duration_seconds_bucket[5m])\n  )\n)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Duration p99 (s)",
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p99",
+          "expr": "histogram_quantile(\n  0.99,\n  sum by (le) (\n    rate(flask_http_request_duration_seconds_bucket[5m])\n  )\n)"
         }
       ],
       "fieldConfig": {
