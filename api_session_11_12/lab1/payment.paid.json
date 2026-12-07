@@ -1,0 +1,11 @@
+{
+  "id": "evt_001",
+  "type": "payment.paid",
+  "occurred_at": "2026-12-06T00:00:00Z",
+  "data": {
+    "payment_id": "p_1",
+    "status": "paid",
+    "amount": 150000,
+    "currency": "VND"
+  }
+}
