@@ -18,7 +18,7 @@ def test_middleware_logs_calls_latency_and_mau(test_app):
     assert client.get("/api/v1/pricing", headers={"X-Customer-Id": "cust_a"}).status_code == 200
     assert client.get("/api/v1/pricing", headers={"X-Customer-Id": "cust_a"}).status_code == 200
     assert client.get("/api/v1/pricing", headers={"X-Customer-Id": "cust_b"}).status_code == 200
-    assert client.get("/api/v1/pricing").status_code == 200  # defaults to "anon"
+    assert client.get("/api/v1/pricing").status_code == 200
 
     res = client.get("/api/v1/admin/metrics")
     assert res.status_code == 200

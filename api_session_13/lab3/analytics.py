@@ -1,5 +1,3 @@
-# analytics.py — gắn vào Flask app
-# bằng install_analytics(app, db)
 from datetime import datetime, timedelta, timezone
 import time
 from flask import g, request
@@ -37,7 +35,7 @@ def install_analytics(app, db):
             endpoint=request.endpoint or "?",
             status=response.status_code,
             latency_ms=(time.perf_counter() - g.t0) * 1000))
-        db.commit()  # production: Celery / RQ
+        db.commit() 
         return response
 
     @app.get("/api/v1/admin/metrics")

@@ -1,4 +1,3 @@
-# uetshop_sdk/client.py — retry 429 / 5xx
 from dataclasses import dataclass
 import time
 import requests
@@ -46,7 +45,7 @@ class UetShopClient:
                 timeout=self.timeout, **kw)
             if r.status_code == 429 or r.status_code >= 500:
                 time.sleep(2 ** i)
-                continue  # exp backoff
+                continue
             if r.ok:
                 return r.json()
             try:

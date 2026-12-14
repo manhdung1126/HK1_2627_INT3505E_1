@@ -1,8 +1,7 @@
-# app.py — cache + version header
 from flask import Flask, abort, jsonify, request
 
-VERSION = "2026-08-31"  # bump để invalidate cache
-# (quota, USD/1k calls over)
+VERSION = "2026-08-31"
+
 T = {
     "free": (10_000, 0.50),
     "pro": (1_000_000, 0.30),
@@ -17,22 +16,21 @@ def _call_count(cid):
     return CALL_COUNTS.get(cid, 0)
 
 
-@app.get("/api/v1/pricing")  # CDN cache 60s
+@app.get("/api/v1/pricing")
 def get_pricing():
     r = jsonify({"v": VERSION, "tiers": T})
     r.headers["X-Pricing-Version"] = VERSION
-    # client tự check
     r.headers["Cache-Control"] = "public, max-age=60"
     return r
 
 
-@app.get("/api/v1/usage/<cid>")  # KHÔNG cache
+@app.get("/api/v1/usage/<cid>")
 def get_usage(cid):
     info = T.get(request.args.get("tier", "free"))
     if info is None:
         abort(400)
     q, rate = info
-    calls = _call_count(cid)  # từ Redis / DB
+    calls = _call_count(cid)
     billable = 0 if q is None else max(0, calls - q)
     r = jsonify({
         "cid": cid,

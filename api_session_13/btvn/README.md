@@ -1,6 +1,6 @@
 # ShipPulse API — BTVN Buổi 13 (Flask MVP + Business Plan)
 
-- **Business Plan (PDF, 6 trang):** [`business_plan.pdf`](business_plan.pdf)
+- **Business Plan (PDF, 5 trang):** [`business_plan.pdf`](business_plan.pdf)
 - **Chạy local:** `pip install -r requirements.txt && FLASK_APP=app.py flask run --port 5015`
 - **Demo API keys:** `sp_test_free_001` (org free), `sp_test_pro_001` (org pro), `sp_admin_001` (admin metrics)
 

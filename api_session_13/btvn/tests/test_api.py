@@ -113,7 +113,6 @@ def test_get_shipment_by_id_200_and_404(client):
     assert found.json["tracking_number"] == "SPX777"
     assert len(found.json["checkpoints"]) == 1
 
-    # Different tenant cannot read another tenant's shipment
     other_tenant = client.get(f"/api/v1/shipments/{created['id']}", headers=PRO_KEY)
     assert other_tenant.status_code == 404
 

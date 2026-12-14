@@ -1,4 +1,3 @@
-# tests/test_pricing.py — pytest chạy 3 case
 def test_pricing_200(client):
     assert client.get("/api/v1/pricing").status_code == 200
 
